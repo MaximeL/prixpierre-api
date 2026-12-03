@@ -40,3 +40,17 @@ CREATE TABLE critere_alerte (
     surface_max DOUBLE,
     prix_max    INT
 );
+
+-- Alertes générées : une par agence et par baisse de prix correspondant à l'un de ses critères.
+CREATE TABLE alerte (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_agence       VARCHAR(20) NOT NULL REFERENCES agence (id),
+    id_annonce      VARCHAR(20) NOT NULL REFERENCES annonce (id),
+    date_changement DATE        NOT NULL,
+    ancien_prix     INT         NOT NULL,
+    nouveau_prix    INT         NOT NULL,
+    date_creation   TIMESTAMP   NOT NULL,
+    date_envoi      TIMESTAMP,                -- e-mail envoyé (immédiat ou récapitulatif)
+    date_ouverture  TIMESTAMP,                -- alerte ouverte dans l'application
+    CONSTRAINT alerte_unique UNIQUE (id_agence, id_annonce, date_changement)
+);
