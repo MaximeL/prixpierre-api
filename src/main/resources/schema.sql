@@ -20,13 +20,19 @@ CREATE TABLE historique_prix (
     prix            INT         NOT NULL
 );
 
+-- Groupes multi-sites et réseaux : plusieurs agences d'un même propriétaire.
+CREATE TABLE groupe (
+    id  VARCHAR(20)  PRIMARY KEY,
+    nom VARCHAR(120) NOT NULL
+);
+
 -- Agences abonnées à Alerte prix. Pas d'authentification pour le pilote : l'agence est désignée dans l'URL.
 CREATE TABLE agence (
     id         VARCHAR(20)  PRIMARY KEY,
     nom        VARCHAR(120) NOT NULL,
     ville      VARCHAR(80)  NOT NULL,
     email      VARCHAR(200) NOT NULL,
-    groupe_id  VARCHAR(20),                                -- multi-sites et réseaux (étape 7 du plan)
+    groupe_id  VARCHAR(20)  REFERENCES groupe (id),        -- NULL pour une agence indépendante
     mode_envoi VARCHAR(10)  NOT NULL DEFAULT 'immediat'    -- 'immediat' ou 'quotidien'
 );
 
@@ -39,6 +45,15 @@ CREATE TABLE critere_alerte (
     surface_min DOUBLE,
     surface_max DOUBLE,
     prix_max    INT
+);
+
+-- Dans un groupe, chaque code postal est attribué à une seule agence : elle seule reçoit les alertes de ce
+-- secteur, ce qui évite qu'une baisse parte en double vers deux agences du même groupe.
+CREATE TABLE attribution_secteur (
+    groupe_id   VARCHAR(20) NOT NULL REFERENCES groupe (id),
+    code_postal VARCHAR(5)  NOT NULL,
+    id_agence   VARCHAR(20) NOT NULL REFERENCES agence (id),
+    PRIMARY KEY (groupe_id, code_postal)
 );
 
 -- Alertes générées : une par agence et par baisse de prix correspondant à l'un de ses critères.

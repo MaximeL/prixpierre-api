@@ -38,11 +38,17 @@ public class AlerteRepository {
                 FROM """ + BaisseRepository.BAISSES + """
                 JOIN annonce a ON a.id = b.id_annonce
                 JOIN critere_alerte c ON c.code_postal = a.code_postal
+                JOIN agence ag ON ag.id = c.id_agence
                      AND (c.type_bien IS NULL OR c.type_bien = a.type_bien)
                      AND (c.surface_min IS NULL OR a.surface >= c.surface_min)
                      AND (c.surface_max IS NULL OR a.surface <= c.surface_max)
                      AND (c.prix_max IS NULL OR b.nouveau_prix <= c.prix_max)
                 WHERE b.date_changement >= :debut
+                  -- Dans un groupe, seule l'agence à qui le code postal est attribué reçoit l'alerte.
+                  AND (ag.groupe_id IS NULL OR EXISTS (SELECT 1 FROM attribution_secteur s
+                                                       WHERE s.groupe_id = ag.groupe_id
+                                                         AND s.code_postal = a.code_postal
+                                                         AND s.id_agence = ag.id))
                   AND NOT EXISTS (SELECT 1 FROM alerte x
                                   WHERE x.id_agence = c.id_agence
                                     AND x.id_annonce = b.id_annonce

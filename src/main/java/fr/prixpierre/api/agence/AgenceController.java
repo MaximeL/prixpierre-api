@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import fr.prixpierre.api.groupe.GroupeRepository;
+
 @RestController
 @RequestMapping("/agences")
 public class AgenceController {
@@ -24,9 +27,11 @@ public class AgenceController {
     private static final Set<String> MODES_ENVOI = Set.of(Agence.IMMEDIAT, Agence.QUOTIDIEN);
 
     private final AgenceRepository repository;
+    private final GroupeRepository groupes;
 
-    public AgenceController(AgenceRepository repository) {
+    public AgenceController(AgenceRepository repository, GroupeRepository groupes) {
         this.repository = repository;
+        this.groupes = groupes;
     }
 
     @GetMapping
@@ -56,10 +61,15 @@ public class AgenceController {
         return repository.criteres(id);
     }
 
+    /**
+     * Ajoute un critère. Dans un groupe, un code postal n'appartient qu'à une agence : le premier critère d'une
+     * agence sur un code postal libre le lui attribue, et un code postal attribué à une autre agence est refusé (409).
+     */
     @PostMapping("/{id}/criteres")
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public CritereAlerte ajouterCritere(@PathVariable String id, @RequestBody CritereAlerte critere) {
-        detail(id);
+        var agence = detail(id);
         valider(critere);
         var typeBien = critere.typeBien() == null || critere.typeBien().isBlank() ? null : critere.typeBien();
         var nouveau = new CritereAlerte(null, critere.codePostal(), typeBien,
@@ -67,15 +77,29 @@ public class AgenceController {
         if (repository.criteres(id).stream().anyMatch(c -> memesFiltres(c, nouveau))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce critère existe déjà");
         }
+        if (agence.groupeId() != null) {
+            var attribution = groupes.attribution(agence.groupeId(), nouveau.codePostal());
+            if (attribution.isPresent() && !attribution.get().idAgence().equals(id)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Le code postal " + nouveau.codePostal()
+                        + " est attribué à " + attribution.get().nomAgence() + " dans votre groupe");
+            }
+            if (attribution.isEmpty()) {
+                groupes.attribuer(agence.groupeId(), nouveau.codePostal(), id);
+            }
+        }
         return repository.ajouterCritere(id, nouveau);
     }
 
     @DeleteMapping("/{id}/criteres/{idCritere}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     public void supprimerCritere(@PathVariable String id, @PathVariable long idCritere) {
-        detail(id);
-        if (!repository.supprimerCritere(id, idCritere)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Critère introuvable : " + idCritere);
+        var agence = detail(id);
+        var critere = repository.criteres(id).stream().filter(c -> c.id() == idCritere).findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Critère introuvable : " + idCritere));
+        repository.supprimerCritere(id, idCritere);
+        if (agence.groupeId() != null) {
+            groupes.libererSiInutilise(agence.groupeId(), critere.codePostal(), id);
         }
     }
 

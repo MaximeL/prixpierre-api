@@ -24,7 +24,7 @@ class AgenceControllerTest {
     void listeLesAgences() throws Exception {
         mockMvc.perform(get("/agences"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(5))
                 .andExpect(jsonPath("$[0].nom").value("Agence du Marais"));
     }
 

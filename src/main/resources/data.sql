@@ -81,13 +81,20 @@ INSERT INTO historique_prix (id_annonce, date_changement, prix) VALUES ('PP-0027
 INSERT INTO historique_prix (id_annonce, date_changement, prix) VALUES ('PP-002749', '2026-12-09', 218000);
 
 -- Agences fictives du pilote Alerte prix
+INSERT INTO groupe (id, nom) VALUES ('GR-BUSCA', 'Busca Immobilier Groupe');
 INSERT INTO agence (id, nom, ville, email, groupe_id, mode_envoi) VALUES ('AG-1001', 'Agence du Marais', 'Paris', 'contact@agence-du-marais.example', NULL, 'immediat');
 INSERT INTO agence (id, nom, ville, email, groupe_id, mode_envoi) VALUES ('AG-1002', 'Moulin Immobilier', 'Lille', 'contact@moulin-immobilier.example', NULL, 'quotidien');
-INSERT INTO agence (id, nom, ville, email, groupe_id, mode_envoi) VALUES ('AG-1003', 'Busca Immobilier Toulouse', 'Toulouse', 'toulouse@busca-immobilier.example', NULL, 'immediat');
+INSERT INTO agence (id, nom, ville, email, groupe_id, mode_envoi) VALUES ('AG-1003', 'Busca Immobilier Toulouse', 'Toulouse', 'toulouse@busca-immobilier.example', 'GR-BUSCA', 'immediat');
 INSERT INTO agence (id, nom, ville, email, groupe_id, mode_envoi) VALUES ('AG-1004', 'Immobilière de Nansouty', 'Bordeaux', 'contact@immobiliere-de-nansouty.example', NULL, 'immediat');
+INSERT INTO agence (id, nom, ville, email, groupe_id, mode_envoi) VALUES ('AG-1005', 'Busca Immobilier Toulouse Nord', 'Toulouse', 'toulouse-nord@busca-immobilier.example', 'GR-BUSCA', 'quotidien');
 
 INSERT INTO critere_alerte (id_agence, code_postal, type_bien, surface_min, surface_max, prix_max) VALUES ('AG-1001', '75011', 'appartement', NULL, NULL, NULL);
 INSERT INTO critere_alerte (id_agence, code_postal, type_bien, surface_min, surface_max, prix_max) VALUES ('AG-1001', '75012', NULL, NULL, NULL, 1000000);
 INSERT INTO critere_alerte (id_agence, code_postal, type_bien, surface_min, surface_max, prix_max) VALUES ('AG-1002', '59160', NULL, NULL, NULL, NULL);
 INSERT INTO critere_alerte (id_agence, code_postal, type_bien, surface_min, surface_max, prix_max) VALUES ('AG-1003', '31300', 'appartement', 80, 120, NULL);
 INSERT INTO critere_alerte (id_agence, code_postal, type_bien, surface_min, surface_max, prix_max) VALUES ('AG-1003', '31200', NULL, NULL, NULL, NULL);
+INSERT INTO critere_alerte (id_agence, code_postal, type_bien, surface_min, surface_max, prix_max) VALUES ('AG-1005', '31100', NULL, NULL, NULL, NULL);
+
+INSERT INTO attribution_secteur (groupe_id, code_postal, id_agence) VALUES ('GR-BUSCA', '31200', 'AG-1003');
+INSERT INTO attribution_secteur (groupe_id, code_postal, id_agence) VALUES ('GR-BUSCA', '31300', 'AG-1003');
+INSERT INTO attribution_secteur (groupe_id, code_postal, id_agence) VALUES ('GR-BUSCA', '31100', 'AG-1005');

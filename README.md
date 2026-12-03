@@ -25,8 +25,11 @@ Java 21, Spring Boot 4, Spring JDBC (`JdbcClient`), base H2 en mémoire initiali
 | GET | `/baisses/secteurs` | Baisses par code postal (nombre, écart moyen et médian), filtre `depuis` |
 | GET | `/agences`, `/agences/{id}` | Agences abonnées à Alerte prix |
 | PUT | `/agences/{id}/preferences` | Mode d'envoi des alertes : `{"modeEnvoi": "immediat" \| "quotidien"}` |
-| GET, POST | `/agences/{id}/criteres` | Critères d'alerte (code postal, type de bien, surface, budget) ; 409 si le critère existe déjà |
+| GET, POST | `/agences/{id}/criteres` | Critères d'alerte (code postal, type de bien, surface, budget) ; 409 si le critère existe déjà, ou si le code postal est attribué à une autre agence du groupe |
 | DELETE | `/agences/{id}/criteres/{idCritere}` | Suppression d'un critère |
+| GET | `/groupes/{id}` | Groupe multi-sites ou réseau : agences et attribution des codes postaux |
+| GET | `/groupes/{id}/alertes` | Alertes de toutes les agences du groupe (direction, tête de réseau) |
+| PUT | `/groupes/{id}/secteurs/{codePostal}` | Attribue un code postal à une agence du groupe : `{"idAgence": "AG-1005"}` ; ses critères sur ce code postal la suivent |
 | GET | `/agences/{id}/alertes` | Alertes reçues ; `?nonLues=true` pour les non lues |
 | POST | `/agences/{id}/alertes/{idAlerte}/ouverture` | Marque une alerte comme ouverte |
 | POST | `/alertes/generer` | Génère les alertes et envoie les e-mails immédiats (sinon toutes les 5 minutes) |
@@ -36,7 +39,8 @@ Java 21, Spring Boot 4, Spring JDBC (`JdbcClient`), base H2 en mémoire initiali
 
 - Table `annonce` : 40 annonces.
 - Table `historique_prix` : prix affichés successifs de 16 annonces (la première ligne est le prix de publication). Une ligne au même prix que la précédente n'est pas une baisse, et les dates futures sont ignorées.
-- Tables `agence`, `critere_alerte` et `alerte` : 4 agences fictives du pilote Alerte prix et leurs critères ; les alertes sont générées au démarrage.
+- Tables `agence`, `critere_alerte` et `alerte` : 5 agences fictives du pilote Alerte prix et leurs critères ; les alertes sont générées au démarrage.
+- Tables `groupe` et `attribution_secteur` : le groupe multi-sites Busca (AG-1003 et AG-1005). Dans un groupe, chaque code postal est attribué à une seule agence, qui seule reçoit les alertes de ce secteur : une baisse ne part jamais en double vers deux agences du groupe.
 
 ## E-mails
 
