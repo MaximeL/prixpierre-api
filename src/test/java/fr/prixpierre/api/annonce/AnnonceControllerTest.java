@@ -6,12 +6,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+import fr.prixpierre.api.TestApi;
+
+@TestApi
 class AnnonceControllerTest {
 
     @Autowired
@@ -42,6 +41,37 @@ class AnnonceControllerTest {
     @Test
     void renvoie404PourUneAnnonceInconnue() throws Exception {
         mockMvc.perform(get("/annonces/PP-999999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void renvoieLHistoriqueDesPrixDuPlusAncienAuPlusRecent() throws Exception {
+        mockMvc.perform(get("/annonces/PP-001694/historique"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].dateChangement").value("2026-03-17"))
+                .andExpect(jsonPath("$[0].prix").value(210000))
+                .andExpect(jsonPath("$[2].prix").value(192000));
+    }
+
+    @Test
+    void renvoieUnHistoriqueVidePourUneAnnonceSansChangement() throws Exception {
+        mockMvc.perform(get("/annonces/PP-001669/historique"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void ignoreLesChangementsDatesDansLeFutur() throws Exception {
+        mockMvc.perform(get("/annonces/PP-002749/historique"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].prix").value(231000));
+    }
+
+    @Test
+    void renvoie404PourLHistoriqueDUneAnnonceInconnue() throws Exception {
+        mockMvc.perform(get("/annonces/PP-999999/historique"))
                 .andExpect(status().isNotFound());
     }
 }

@@ -15,9 +15,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class AnnonceController {
 
     private final AnnonceRepository repository;
+    private final HistoriquePrixRepository historiqueRepository;
 
-    public AnnonceController(AnnonceRepository repository) {
+    public AnnonceController(AnnonceRepository repository, HistoriquePrixRepository historiqueRepository) {
         this.repository = repository;
+        this.historiqueRepository = historiqueRepository;
     }
 
     @GetMapping
@@ -29,5 +31,11 @@ public class AnnonceController {
     public Annonce detail(@PathVariable String id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Annonce introuvable : " + id));
+    }
+
+    @GetMapping("/{id}/historique")
+    public List<HistoriquePrix> historique(@PathVariable String id) {
+        detail(id);
+        return historiqueRepository.findByAnnonce(id);
     }
 }
