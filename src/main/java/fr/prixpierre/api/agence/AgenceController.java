@@ -1,6 +1,7 @@
 package fr.prixpierre.api.agence;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -61,8 +62,12 @@ public class AgenceController {
         detail(id);
         valider(critere);
         var typeBien = critere.typeBien() == null || critere.typeBien().isBlank() ? null : critere.typeBien();
-        return repository.ajouterCritere(id, new CritereAlerte(null, critere.codePostal(), typeBien,
-                critere.surfaceMin(), critere.surfaceMax(), critere.prixMax()));
+        var nouveau = new CritereAlerte(null, critere.codePostal(), typeBien,
+                critere.surfaceMin(), critere.surfaceMax(), critere.prixMax());
+        if (repository.criteres(id).stream().anyMatch(c -> memesFiltres(c, nouveau))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce critère existe déjà");
+        }
+        return repository.ajouterCritere(id, nouveau);
     }
 
     @DeleteMapping("/{id}/criteres/{idCritere}")
@@ -72,6 +77,14 @@ public class AgenceController {
         if (!repository.supprimerCritere(id, idCritere)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Critère introuvable : " + idCritere);
         }
+    }
+
+    private static boolean memesFiltres(CritereAlerte a, CritereAlerte b) {
+        return Objects.equals(a.codePostal(), b.codePostal())
+                && Objects.equals(a.typeBien(), b.typeBien())
+                && Objects.equals(a.surfaceMin(), b.surfaceMin())
+                && Objects.equals(a.surfaceMax(), b.surfaceMax())
+                && Objects.equals(a.prixMax(), b.prixMax());
     }
 
     private static void valider(CritereAlerte critere) {

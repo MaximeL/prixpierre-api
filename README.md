@@ -25,7 +25,7 @@ Java 21, Spring Boot 4, Spring JDBC (`JdbcClient`), base H2 en mémoire initiali
 | GET | `/baisses/secteurs` | Baisses par code postal (nombre, écart moyen et médian), filtre `depuis` |
 | GET | `/agences`, `/agences/{id}` | Agences abonnées à Alerte prix |
 | PUT | `/agences/{id}/preferences` | Mode d'envoi des alertes : `{"modeEnvoi": "immediat" \| "quotidien"}` |
-| GET, POST | `/agences/{id}/criteres` | Critères d'alerte (code postal, type de bien, surface, budget) |
+| GET, POST | `/agences/{id}/criteres` | Critères d'alerte (code postal, type de bien, surface, budget) ; 409 si le critère existe déjà |
 | DELETE | `/agences/{id}/criteres/{idCritere}` | Suppression d'un critère |
 | GET | `/agences/{id}/alertes` | Alertes reçues ; `?nonLues=true` pour les non lues |
 | POST | `/agences/{id}/alertes/{idAlerte}/ouverture` | Marque une alerte comme ouverte |

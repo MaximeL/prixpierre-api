@@ -84,6 +84,14 @@ class AgenceControllerTest {
     }
 
     @Test
+    void refuseUnCritereEnDouble() throws Exception {
+        mockMvc.perform(post("/agences/AG-1003/criteres")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codePostal\": \"31200\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void refuseUnCritereInvalide() throws Exception {
         for (var corps : new String[] {
                 "{\"codePostal\": \"750\"}",
