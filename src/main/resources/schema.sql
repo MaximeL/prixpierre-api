@@ -19,3 +19,24 @@ CREATE TABLE historique_prix (
     date_changement DATE        NOT NULL,
     prix            INT         NOT NULL
 );
+
+-- Agences abonnées à Alerte prix. Pas d'authentification pour le pilote : l'agence est désignée dans l'URL.
+CREATE TABLE agence (
+    id         VARCHAR(20)  PRIMARY KEY,
+    nom        VARCHAR(120) NOT NULL,
+    ville      VARCHAR(80)  NOT NULL,
+    email      VARCHAR(200) NOT NULL,
+    groupe_id  VARCHAR(20),                                -- multi-sites et réseaux (étape 7 du plan)
+    mode_envoi VARCHAR(10)  NOT NULL DEFAULT 'immediat'    -- 'immediat' ou 'quotidien'
+);
+
+-- Critères d'alerte d'une agence : un secteur (code postal) et des filtres optionnels.
+CREATE TABLE critere_alerte (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_agence   VARCHAR(20) NOT NULL REFERENCES agence (id),
+    code_postal VARCHAR(5)  NOT NULL,
+    type_bien   VARCHAR(20),
+    surface_min DOUBLE,
+    surface_max DOUBLE,
+    prix_max    INT
+);
