@@ -86,4 +86,31 @@ public class AlerteRepository {
         }
         return existe;
     }
+
+    /** Alertes pas encore envoyées des agences dans le mode d'envoi donné, groupées par agence. */
+    public List<AlerteAEnvoyer> aEnvoyer(String modeEnvoi) {
+        return jdbc.sql("""
+                SELECT al.id, ag.id AS id_agence, ag.nom AS nom_agence, ag.email, al.id_annonce, a.ville, a.code_postal,
+                       a.type_bien, a.surface, al.date_changement, al.ancien_prix, al.nouveau_prix,
+                       CAST(ROUND((al.nouveau_prix - al.ancien_prix) * 100.0 / al.ancien_prix, 1) AS DOUBLE) AS ecart_pourcent
+                FROM alerte al
+                JOIN agence ag ON ag.id = al.id_agence
+                JOIN annonce a ON a.id = al.id_annonce
+                WHERE al.date_envoi IS NULL AND ag.mode_envoi = :mode
+                ORDER BY ag.id, al.date_changement DESC, al.id
+                """)
+                .param("mode", modeEnvoi)
+                .query(AlerteAEnvoyer.class)
+                .list();
+    }
+
+    public void marquerEnvoyees(List<Long> ids, LocalDateTime maintenant) {
+        if (ids.isEmpty()) {
+            return;
+        }
+        jdbc.sql("UPDATE alerte SET date_envoi = :maintenant WHERE id IN (:ids)")
+                .param("maintenant", maintenant)
+                .param("ids", ids)
+                .update();
+    }
 }

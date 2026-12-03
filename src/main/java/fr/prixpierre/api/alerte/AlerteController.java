@@ -51,6 +51,12 @@ public class AlerteController {
         return service.generer();
     }
 
+    /** Envoie les récapitulatifs sans attendre l'heure planifiée (démo, tests). */
+    @PostMapping("/alertes/recapitulatif")
+    public ResultatGeneration envoyerRecapitulatifs() {
+        return service.envoyerRecapitulatifs();
+    }
+
     private void verifierAgence(String idAgence) {
         if (agences.findById(idAgence).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Agence introuvable : " + idAgence);

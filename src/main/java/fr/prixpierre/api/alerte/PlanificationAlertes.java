@@ -22,4 +22,10 @@ public class PlanificationAlertes {
     public void genererLesAlertes() {
         service.generer();
     }
+
+    /** Récapitulatif quotidien des agences en mode quotidien. */
+    @Scheduled(cron = "${prixpierre.alertes.cron-recapitulatif:0 0 7 * * *}", zone = "Europe/Paris")
+    public void envoyerLesRecapitulatifs() {
+        service.envoyerRecapitulatifs();
+    }
 }
